@@ -1,0 +1,44 @@
+stages:
+  - test
+  - build
+  - deploy
+
+variables:
+  APP_NAME: "gitlab-cicd-demo"
+
+# Stage 1 - Test
+test:
+  stage: test
+  image: alpine:latest
+  script:
+    - echo "Running tests..."
+    - echo "Checking index.html exists..."
+    - test -f index.html && echo "✅ index.html found!" || exit 1
+    - echo "All tests passed!"
+
+# Stage 2 - Build
+build:
+  stage: build
+  image: alpine:latest
+  script:
+    - echo "Building application..."
+    - echo "App Name: $APP_NAME"
+    - echo "Build Number: $CI_PIPELINE_ID"
+    - echo "Commit: $CI_COMMIT_SHORT_SHA"
+    - echo "✅ Build complete!"
+  artifacts:
+    paths:
+      - index.html
+    expire_in: 1 hour
+
+# Stage 3 - Deploy
+deploy:
+  stage: deploy
+  image: alpine:latest
+  script:
+    - echo "Deploying $APP_NAME..."
+    - echo "Pipeline ID: $CI_PIPELINE_ID"
+    - echo "Branch: $CI_COMMIT_BRANCH"
+    - echo "✅ Deployment successful!"
+  only:
+    - main
